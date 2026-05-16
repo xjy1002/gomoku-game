@@ -128,7 +128,7 @@ function handleClick(e) {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    // 转换为网格坐标
+    // 转换为网格坐标 - 使用四舍五入找到最近的交叉点
     const col = Math.round((x - PADDING) / CELL_SIZE);
     const row = Math.round((y - PADDING) / CELL_SIZE);
 
@@ -154,10 +154,17 @@ function handleClick(e) {
         return;
     }
 
+    // 检查是否平局
+    if (checkDraw()) {
+        gameOver = true;
+        winnerDisplay.textContent = '平局！';
+        return;
+    }
+
     // 切换玩家
     currentPlayer = currentPlayer === 'black' ? 'white' : 'black';
     playerDisplay.textContent = currentPlayer === 'black' ? '黑棋' : '白棋';
-    playerDisplay.style.color = currentPlayer === 'black' ? '#333' : '#d1d1d1';
+    playerDisplay.style.color = currentPlayer === 'black' ? '#333' : '#777';
 }
 
 // 检查是否获胜
@@ -204,6 +211,18 @@ function checkWin(row, col) {
     }
 
     return false;
+}
+
+// 检查是否平局
+function checkDraw() {
+    for (let i = 0; i < GRID_SIZE; i++) {
+        for (let j = 0; j < GRID_SIZE; j++) {
+            if (!board[i][j]) {
+                return false; // 还有空位，不是平局
+            }
+        }
+    }
+    return true; // 棋盘已满
 }
 
 // 绑定事件
